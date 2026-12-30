@@ -78,7 +78,15 @@ npm.cmd run db:migrate:deploy
 
 ## Automated email
 
-Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in the Render service's environment settings to enable deployed SMTP delivery. For Gmail, use `smtp.gmail.com`, port `465`, secure `true`, the sender Gmail address for both `SMTP_USER` and `EMAIL_FROM`, and a Google App Password for `SMTP_PASS`. Do not put the App Password in Git. If SMTP configuration is missing or delivery fails, the signup is still stored and the service logs the email failure.
+For Render's free web service, use Brevo's HTTPS transactional email API because outbound SMTP ports are blocked. In Brevo, create an API key and verify the sender address, then add these Render environment variables:
+
+```text
+EMAIL_PROVIDER=brevo
+EMAIL_API_KEY=<Brevo API key>
+EMAIL_FROM=Proposora <verified-sender@your-domain.com>
+```
+
+The sender address must be authorized in Brevo. Keep the API key in Render's environment settings and out of Git. The sender posts the existing Proposora welcome email to Brevo's `/v3/smtp/email` endpoint over HTTPS. SMTP remains available by setting `EMAIL_PROVIDER=smtp` and configuring `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`; Gmail SMTP is not suitable for Render's free service because Render blocks outbound SMTP ports. If a delivery provider is unavailable, signup remains saved and the service logs the email failure.
 
 The launch reminder job is in the frontend workspace. From the monorepo root, run `npm.cmd run waitlist:launch-email`. It processes entries whose `launchNotifiedAt` is empty and records successful sends to avoid duplicate reminders.
 
@@ -94,7 +102,7 @@ Health Check Path: /api/health
 
 The `build:api` script generates Prisma, applies pending committed migrations (including `waitlist_entries`), and then compiles the API. Set `DATABASE_URL` in Render before deploying.
 
-Set `DATABASE_URL` to your hosted PostgreSQL connection URL and `CORS_ORIGINS` to the exact Vercel frontend URL. Render supplies `PORT`. Optional SMTP variables can be added to Render when welcome and launch emails should be delivered.
+Set `DATABASE_URL` to your hosted PostgreSQL connection URL and `CORS_ORIGINS` to the exact Vercel frontend URL. Render supplies `PORT`. Configure the Brevo variables above to send welcome and launch emails.
 
 The Blueprint file is `render.yaml` at the root of the `proposora-backend` repository. A dashboard-created Web Service uses the same commands above.
 

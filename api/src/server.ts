@@ -108,31 +108,49 @@ app.post("/api/waitlist", async (request, response, next) => {
       select: { id: true, email: true, openToInterview: true },
     });
 
-    let emailSent = await sendWaitlistWelcomeEmail({
-      to: created.email,
-      role: input.role,
-      interviewInterest: input.openToInterview,
-    }).catch(() => false);
-    if (!emailSent) {
-      console.warn("Waitlist signup saved but welcome email was not sent", {
-        entryId: created.id,
-      });
-    }
-    if (emailSent) {
-      try {
-        await db.waitlistEntry.update({ where: { id: created.id }, data: { welcomeEmailSent: true } });
-      } catch {
-        emailSent = false;
-      }
-    }
     response.status(201).json({
       status: "created",
       message: "You're on the Proposora early-access waitlist.",
-      entry: { id: created.id, openToInterview: created.openToInterview, emailSent },
+      entry: { id: created.id, openToInterview: created.openToInterview },
     });
+
+    void sendWaitlistWelcomeEmail({
+      to: created.email,
+      role: input.role,
+      interviewInterest: input.openToInterview,
+    })
+      .then(async (emailSent) => {
+        if (!emailSent) {
+          console.warn("Waitlist signup saved but welcome email was not sent", {
+            entryId: created.id,
+          });
+          return;
+        }
+
+        try {
+          await db.waitlistEntry.update({
+            where: { id: created.id },
+            data: { welcomeEmailSent: true },
+          });
+        } catch (error) {
+          console.error("Could not record waitlist email delivery", {
+            entryId: created.id,
+            error: error instanceof Error ? error.message : "unknown",
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Waitlist email task failed after signup was saved", {
+          entryId: created.id,
+          error: error instanceof Error ? error.message : "unknown",
+        });
+      });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-      response.status(409).json({ code: "ALREADY_REGISTERED", error: "This email is already on our waitlist." });
+      response.status(409).json({
+        code: "ALREADY_REGISTERED",
+        error: "This email is already subscribed to the waitlist. We'll contact you when Proposora launches.",
+      });
       return;
     }
     next(error);
@@ -173,4 +191,40 @@ app.use((error: unknown, _request: Request, response: Response, _next: NextFunct
 
 app.listen(port, "0.0.0.0", () => {
   console.info(`Proposora API listening on port ${port}`);
+
+  if (process.env.NODE_ENV === "production") {
+    const pingInterval = 13 * 60 * 1000;
+    const backendUrl =
+      process.env.BACKEND_URL?.trim() ||
+      "https://proposora-backend.onrender.com/api/health";
+    let pingInProgress = false;
+
+    const pingServer = async () => {
+      if (pingInProgress) return;
+      pingInProgress = true;
+      try {
+        const response = await fetch(backendUrl, {
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) {
+          throw new Error(`Health check returned HTTP ${response.status}`);
+        }
+        const data = (await response.json()) as { status?: string };
+        const time = new Date().toLocaleTimeString("en-NG", {
+          timeZone: "Africa/Lagos",
+        });
+        console.info(`[Keep-Alive] Awake at ${time} — ${data.status ?? "ok"}`);
+      } catch (error) {
+        console.error(
+          `[Keep-Alive] Ping failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      } finally {
+        pingInProgress = false;
+      }
+    };
+
+    void pingServer();
+    setInterval(() => void pingServer(), pingInterval);
+    console.info("[Keep-Alive] Self-ping active every 13 minutes");
+  }
 });
