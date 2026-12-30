@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@proposora/db": "file:../../frontend/packages/db",
-    "@proposora/email": "file:../../frontend/packages/email",
+    "@proposora/db": "*",
+    "@proposora/email": "*",
     "express": "^5.1.0",
     "zod": "^4.6.7",
     "tsx": "^4.23.18"

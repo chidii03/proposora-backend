@@ -18,8 +18,8 @@
 /frontend/.next/
 /frontend/out/
 /frontend/next-env.d.ts
-/backend/api/dist/
-/backend/db/generated/
+/api/dist/
+/db/generated/
 /frontend/src/generated/prisma/
 /out/
 

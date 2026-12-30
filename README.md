@@ -5,8 +5,8 @@ Standalone backend workspace for Proposora: an Express API, PostgreSQL with Pris
 ## Contents
 
 - `api/` — Express API for waitlist signups, pricing intent, and health checks.
-- `../frontend/packages/db/` — PostgreSQL Prisma schema, client generation, and migrations.
-- `../frontend/packages/email/` — SMTP welcome and launch reminder helpers.
+- `db/` — PostgreSQL Prisma schema, client generation, and migrations.
+- `email/` — SMTP welcome and launch reminder helpers.
 - `render.yaml` — Render Blueprint for the API web service.
 
 ## Local setup
@@ -27,7 +27,7 @@ npm.cmd run db:generate
 npm.cmd run db:migrate:deploy
 ```
 
-To create a development migration after changing `../frontend/packages/db/prisma/schema.prisma`:
+To create a development migration after changing `db/prisma/schema.prisma`:
 
 ```powershell
 npm.cmd run db:migrate:dev -- --name describe_the_change
@@ -68,7 +68,7 @@ The waitlist endpoint returns `201` on signup, `400` for invalid input, `409` fo
 
 ## Database models
 
-`../frontend/packages/db/prisma/schema.prisma` defines `WaitlistEntry`, `PlanSelection`, `WaitlistSignup`, and `AuditLog`. Committed PostgreSQL migrations are in `../frontend/packages/db/prisma/migrations/`.
+`db/prisma/schema.prisma` defines `WaitlistEntry`, `PlanSelection`, `WaitlistSignup`, and `AuditLog`. Committed PostgreSQL migrations are in `db/prisma/migrations/`.
 
 Run production migrations against the hosted database with:
 
