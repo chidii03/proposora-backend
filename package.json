@@ -1,0 +1,32 @@
+{
+  "name": "@proposora/backend",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": ["api", "db", "email"],
+  "scripts": {
+    "dev": "npm run dev:api",
+    "dev:api": "npm run dev --workspace @proposora/api",
+    "build": "npm run build:api",
+    "build:api": "npm run db:generate && npm run build --workspace @proposora/api",
+    "start": "npm run start:api",
+    "start:api": "npm run start --workspace @proposora/api",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run db:generate && npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace @proposora/db",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace @proposora/db",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace @proposora/db",
+    "db:studio": "npm run db:studio --workspace @proposora/db"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.0.0",
+    "eslint-config-next": "16.5.3",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.18",
+    "typescript": "^5.0.0"
+  }
+}

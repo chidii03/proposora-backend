@@ -27,13 +27,16 @@ function getTransport() {
   const port = Number(process.env.SMTP_PORT || 465);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
   const secureSetting = process.env.SMTP_SECURE?.toLowerCase();
+  let secure = port === 465;
+  if (secureSetting === "true") secure = true;
+  if (secureSetting === "false") secure = false;
 
   return {
     from,
     transport: nodemailer.createTransport({
       host,
       port,
-      secure: secureSetting === "true" ? true : secureSetting === "false" ? false : port === 465,
+      secure,
       auth: { user, pass },
     }),
   };
@@ -60,7 +63,12 @@ export async function sendWaitlistWelcomeEmail(payload: WaitlistEmailPayload): P
         "We'll share occasional product and launch updates. You received this email because you joined our waitlist.",
         "— The Proposora Team",
       ].filter(Boolean).join("\n\n"),
-      html: `<div style="font-family:Inter,Arial,sans-serif;color:#072736;max-width:560px;margin:0 auto;padding:32px 24px"><div style="height:4px;background:#0EA5A4;border-radius:8px"></div><p style="margin:28px 0 8px;color:#0EA5A4;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Early access</p><h1 style="margin:0;font-size:26px;line-height:1.25">You're on the Proposora waitlist</h1><p style="font-size:15px;line-height:1.7;color:#475569">Thanks for sharing how you work on proposals. Your early-access signup is confirmed.</p>${roleHtml ? `<p style="font-size:15px;line-height:1.7;color:#475569">${roleHtml}</p>` : ""}${interviewLine ? `<p style="font-size:15px;line-height:1.7;color:#475569">${interviewLine}</p>` : ""}<p style="margin-top:28px;padding-top:18px;border-top:1px solid #E2E8F0;color:#64748B;font-size:12px;line-height:1.6">We'll share occasional product and launch updates. You received this message because you joined our waitlist.</p></div>`,
+      html: [
+        '<div style="font-family:Inter,Arial,sans-serif;color:#072736;max-width:560px;margin:0 auto;padding:32px 24px"><div style="height:4px;background:#0EA5A4;border-radius:8px"></div><p style="margin:28px 0 8px;color:#0EA5A4;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Early access</p><h1 style="margin:0;font-size:26px;line-height:1.25">You\'re on the Proposora waitlist</h1><p style="font-size:15px;line-height:1.7;color:#475569">Thanks for sharing how you work on proposals. Your early-access signup is confirmed.</p>',
+        roleHtml ? '<p style="font-size:15px;line-height:1.7;color:#475569">' + roleHtml + '</p>' : '',
+        interviewLine ? '<p style="font-size:15px;line-height:1.7;color:#475569">' + interviewLine + '</p>' : '',
+        '<p style="margin-top:28px;padding-top:18px;border-top:1px solid #E2E8F0;color:#64748B;font-size:12px;line-height:1.6">We\'ll share occasional product and launch updates. You received this message because you joined our waitlist.</p></div>',
+      ].join(""),
     });
     return true;
   } catch (error) {
