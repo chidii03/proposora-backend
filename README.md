@@ -78,7 +78,7 @@ npm.cmd run db:migrate:deploy
 
 ## Automated email
 
-Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in `.env` to enable SMTP delivery. If those values are absent or delivery fails, the signup is still stored.
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in the Render service's environment settings to enable deployed SMTP delivery. For Gmail, use `smtp.gmail.com`, port `465`, secure `true`, the sender Gmail address for both `SMTP_USER` and `EMAIL_FROM`, and a Google App Password for `SMTP_PASS`. Do not put the App Password in Git. If SMTP configuration is missing or delivery fails, the signup is still stored and the service logs the email failure.
 
 The launch reminder job is in the frontend workspace. From the monorepo root, run `npm.cmd run waitlist:launch-email`. It processes entries whose `launchNotifiedAt` is empty and records successful sends to avoid duplicate reminders.
 

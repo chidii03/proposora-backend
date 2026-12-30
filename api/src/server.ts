@@ -113,6 +113,11 @@ app.post("/api/waitlist", async (request, response, next) => {
       role: input.role,
       interviewInterest: input.openToInterview,
     }).catch(() => false);
+    if (!emailSent) {
+      console.warn("Waitlist signup saved but welcome email was not sent", {
+        entryId: created.id,
+      });
+    }
     if (emailSent) {
       try {
         await db.waitlistEntry.update({ where: { id: created.id }, data: { welcomeEmailSent: true } });

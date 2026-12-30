@@ -22,7 +22,15 @@ function getTransport() {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS;
   const from = process.env.EMAIL_FROM?.trim() || user;
-  if (!host || !user || !pass || !from) return null;
+  if (!host || !user || !pass || !from) {
+    console.warn("SMTP welcome email skipped: required SMTP settings are missing.", {
+      hostConfigured: Boolean(host),
+      userConfigured: Boolean(user),
+      passwordConfigured: Boolean(pass),
+      senderConfigured: Boolean(from),
+    });
+    return null;
+  }
 
   const port = Number(process.env.SMTP_PORT || 465);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
