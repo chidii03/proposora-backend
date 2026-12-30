@@ -142,7 +142,13 @@ app.post("/api/pricing-intent", async (request, response, next) => {
   }
   try {
     const selection = await getDb().planSelection.create({
-      data: parsed.data,
+      data: {
+        email: parsed.data.email,
+        planName: parsed.data.planName,
+        billingCycle: parsed.data.billingCycle,
+        priceMonthly: parsed.data.priceMonthly,
+        priceTotal: parsed.data.priceTotal,
+      },
       select: { id: true, planName: true, billingCycle: true },
     });
     response.status(201).json({
