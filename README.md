@@ -100,4 +100,14 @@ The script sends reminders in batches and stamps `launchNotifiedAt` after each s
 
 Use hosted PostgreSQL and run `npm.cmd run db:migrate:deploy` against its `DATABASE_URL` before serving traffic. For the recommended single-app deployment, Next.js API routes handle waitlist and pricing requests. For a split deployment, deploy `frontend/` to Vercel and `backend/api/` to Render, then configure `NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `DATABASE_URL`, and SMTP settings in the respective environments.
 
+The repository-root `render.yaml` configures the Render API service. In the Render dashboard, connect the repository that contains the root `package.json`, `backend/`, and `render.yaml`; leave **Root Directory** empty because the API depends on the root npm workspace and shared `backend/db` and `backend/email` packages. The service commands are:
+
+```text
+Build: npm ci && npm run build:api
+Start: npm run start --workspace @proposora/api
+Health check: /api/health
+```
+
+Set `DATABASE_URL` to the hosted PostgreSQL URL and `CORS_ORIGINS` to your Vercel frontend origin in Render. Render supplies `PORT` automatically. The Blueprint leaves the database URL and allowed origin for manual configuration. Apply schema migrations with `npm run db:migrate:deploy` from the repository root against the hosted database before the API serves traffic.
+
 See [Deployment guide](../frontend/DEPLOYMENT.md) for Vercel, Render, hosted database, CORS, and custom-domain steps.
