@@ -92,6 +92,8 @@ Start Command: npm run start:api
 Health Check Path: /api/health
 ```
 
+The `build:api` script generates Prisma, applies pending committed migrations (including `waitlist_entries`), and then compiles the API. Set `DATABASE_URL` in Render before deploying.
+
 Set `DATABASE_URL` to your hosted PostgreSQL connection URL and `CORS_ORIGINS` to the exact Vercel frontend URL. Render supplies `PORT`. Optional SMTP variables can be added to Render when welcome and launch emails should be delivered.
 
 The Blueprint file is `render.yaml` at the root of the `proposora-backend` repository. A dashboard-created Web Service uses the same commands above.
