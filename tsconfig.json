@@ -14,8 +14,8 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
-      "@proposora/db": ["db/src/index.ts"],
-      "@proposora/email": ["email/src/index.ts"]
+      "@proposora/db": ["../frontend/packages/db/src/index.ts"],
+      "@proposora/email": ["../frontend/packages/email/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "db/generated", "**/dist"]
